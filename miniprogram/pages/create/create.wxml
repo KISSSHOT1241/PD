@@ -1,0 +1,216 @@
+<scroll-view class="page-scroll" scroll-y scroll-top="{{scrollTop}}">
+<view class="page">
+    <view class="hero">
+        <text class="eyebrow">NEW TRIP</text>
+        <text class="title">创建行程</text>
+        <text class="subtitle">告诉我们要去哪儿，AI 帮你排好每一天</text>
+    </view>
+
+    <view class="form-card" id="form-top">
+        <text class="sheet-error" wx:if="{{formError !== ''}}">{{formError}}</text>
+
+        <view class="field-group" wx:if="{{mode !== 'editday'}}">
+            <text class="field-label">行程名字 <text class="required">*</text></text>
+            <input class="field-input" placeholder="给这次行程起个名字，如：成都周末三日" value="{{tripTitle}}" bindinput="handleTitleInput" maxlength="20" />
+        </view>
+
+        <view class="field-group">
+            <text class="field-label">目的地城市 <text class="required">*</text></text>
+            <view class="field-picker" bindtap="openCityPicker">
+                <text>{{city || '点击选择城市（国内，按 A-Z 排列）'}}</text>
+            </view>
+        </view>
+
+        <view class="field-group" wx:if="{{mode !== 'editday'}}">
+            <text class="field-label">必去地点（可选）</text>
+
+            <block wx:for="{{anchors}}" wx:key="key" wx:for-index="idx" wx:for-item="anchor">
+                <view class="anchor-picked" wx:if="{{anchor.picked !== null}}">
+                    <view class="anchor-picked-main">
+                        <text class="anchor-picked-name">{{anchor.picked.name}}</text>
+                        <text class="anchor-picked-address">{{anchor.picked.district}} {{anchor.picked.address}}</text>
+                    </view>
+                    <text class="row-remove" data-key="{{anchor.key}}" catchtap="removeAnchorRow">✕</text>
+                </view>
+
+                <view wx:else>
+                    <view class="input-row">
+                        <input
+                            class="field-input start-input"
+                            placeholder="第 {{idx + 1}} 个必去地点，输入关键词在高德搜索"
+                            value="{{anchor.value}}"
+                            data-key="{{anchor.key}}"
+                            bindinput="handleAnchorInput"
+                            maxlength="30"
+                        />
+                        <text class="row-remove" data-key="{{anchor.key}}" catchtap="removeAnchorRow">✕</text>
+                    </view>
+                    <view class="tips-box" wx:if="{{anchor.tips.length > 0}}">
+                        <view
+                            class="tip-row"
+                            wx:for="{{anchor.tips}}"
+                            wx:key="poiId"
+                            data-key="{{anchor.key}}"
+                            data-index="{{index}}"
+                            bindtap="anchorPick"
+                        >
+                            <text class="tip-name">{{tip.name}}</text>
+                            <text class="tip-address">{{tip.district}} {{tip.address}}</text>
+                        </view>
+                    </view>
+                </view>
+
+                <view class="anchor-time-row">
+                    <picker mode="time" value="{{anchor.time}}" data-key="{{anchor.key}}" bindchange="anchorTimeChange">
+                        <view class="anchor-time-chip {{anchor.time !== '' ? 'anchor-time-chip-set' : ''}}">
+                            <text>{{anchor.time !== '' ? '时间 ' + anchor.time : '＋ 设置时间（可选）'}}</text>
+                        </view>
+                    </picker>
+                    <text class="anchor-time-clear" wx:if="{{anchor.time !== ''}}" data-key="{{anchor.key}}" catchtap="clearAnchorTime">清除时间</text>
+                </view>
+            </block>
+
+            <button class="add-anchor" size="mini" bindtap="addAnchor" wx:if="{{anchors.length < 5}}">+ 添加地点</button>
+            <text class="field-hint">不填也可以，AI 会自由安排；设了时间的必去地点，生成时会自动安排到当天对应时间段的时段里</text>
+        </view>
+
+        <view class="field-group">
+            <text class="field-label">出发日期 → 结束日期</text>
+            <view class="chip-row">
+                <view class="chip chip-active" bindtap="openStartCalendar"><text>开始 {{startDate}}</text></view>
+                <view class="chip chip-active" bindtap="openEndCalendar"><text>结束 {{endDate}}</text></view>
+            </view>
+            <text class="field-hint">{{rangeDaysText}}，点击日期弹出日历选择</text>
+        </view>
+
+        <calendar
+            visible="{{calendarVisible}}"
+            value="{{calendarValue}}"
+            min="{{calendarMin}}"
+            title="{{calendarTarget === 'start' ? '选择出发日期' : '选择结束日期'}}"
+            bindselect="onCalendarSelect"
+            bindclose="closeCalendar"
+        ></calendar>
+
+        <view class="field-group">
+            <text class="field-label">每天从哪儿出发（可选）</text>
+
+            <block wx:for="{{startPoints}}" wx:key="key" wx:for-index="idx" wx:for-item="sp">
+                <view class="anchor-picked" wx:if="{{sp.picked !== null}}">
+                    <view class="anchor-picked-main">
+                        <text class="anchor-picked-name">第 {{idx + 1}} 天 · {{sp.picked.name}}</text>
+                        <text class="anchor-picked-address">{{sp.picked.district}} {{sp.picked.address}}</text>
+                    </view>
+                    <text class="row-remove" data-key="{{sp.key}}" catchtap="removeStartRow">✕</text>
+                </view>
+
+                <view wx:else>
+                    <view class="input-row">
+                        <input
+                            class="field-input start-input"
+                            placeholder="第 {{idx + 1}} 天出发点，输入关键词在高德搜索"
+                            value="{{sp.value}}"
+                            data-key="{{sp.key}}"
+                            bindinput="handleStartInput"
+                            maxlength="30"
+                        />
+                        <text class="row-remove" data-key="{{sp.key}}" catchtap="removeStartRow">✕</text>
+                    </view>
+                    <view class="tips-box" wx:if="{{sp.tips.length > 0}}">
+                        <view
+                            class="tip-row"
+                            wx:for="{{sp.tips}}"
+                            wx:key="poiId"
+                            data-key="{{sp.key}}"
+                            data-index="{{index}}"
+                            bindtap="startPick"
+                        >
+                            <text class="tip-name">{{tip.name}}</text>
+                            <text class="tip-address">{{tip.district}} {{tip.address}}</text>
+                        </view>
+                    </view>
+                </view>
+
+                <view class="anchor-time-row">
+                    <picker mode="time" value="{{sp.time}}" data-key="{{sp.key}}" bindchange="startTimeChange">
+                        <view class="anchor-time-chip {{sp.time !== '' ? 'anchor-time-chip-set' : ''}}">
+                            <text>{{sp.time !== '' ? '出发 ' + sp.time : '＋ 设置出发时间（可选）'}}</text>
+                        </view>
+                    </picker>
+                    <text class="anchor-time-clear" wx:if="{{sp.time !== ''}}" data-key="{{sp.key}}" catchtap="clearStartTime">清除时间</text>
+                </view>
+            </block>
+
+            <button class="add-anchor" size="mini" bindtap="addStartPoint" wx:if="{{startPoints.length < dayCap}}">+ 添加出发点</button>
+            <text class="field-hint">最多 {{dayCap}} 个（对应天数）；后面没填的天沿用最后一个；设了出发时间会显示预计到达第一站的时间</text>
+        </view>
+
+        <view class="field-group" wx:if="{{mode === 'editday'}}">
+            <text class="field-label">旅行偏好（最多 3 个）</text>
+            <view class="chip-row">
+                <view
+                    class="chip {{item.active ? 'chip-active' : ''}}"
+                    wx:for="{{styles}}"
+                    wx:key="name"
+                    data-style="{{item.name}}"
+                    bindtap="toggleStyle"
+                >
+                    <text>{{item.name}}</text>
+                </view>
+            </view>
+        </view>
+
+        <view class="field-group">
+            <text class="field-label">市内交通</text>
+            <view class="chip-row">
+                <view class="chip {{transport === 'transit' ? 'chip-active' : ''}}" data-value="transit" bindtap="pickTransport"><text>公共交通</text></view>
+                <view class="chip {{transport === 'driving' ? 'chip-active' : ''}}" data-value="driving" bindtap="pickTransport"><text>驾车</text></view>
+            </view>
+        </view>
+
+        <view class="field-group">
+            <text class="field-label">节奏</text>
+            <view class="chip-row">
+                <view class="chip {{pace === 'easy' ? 'chip-active' : ''}}" data-value="easy" bindtap="pickPace"><text>宽松慢逛</text></view>
+                <view class="chip {{pace === 'tight' ? 'chip-active' : ''}}" data-value="tight" bindtap="pickPace"><text>紧凑多刷</text></view>
+            </view>
+        </view>
+
+        <button class="primary-button submit-button" bindtap="handlePrimaryTap" loading="{{submitting}}" disabled="{{submitting}}">
+            {{mode === 'editday' ? '生成草稿并覆盖该天' : '一键生成'}}
+        </button>
+        <button class="primary-button submit-button" wx:if="{{mode !== 'editday'}}" bindtap="openFreeDesign">自由设计</button>
+        <text class="submit-hint">可逐项调整，确定行程后出现在首页</text>
+    </view>
+</view>
+</scroll-view>
+
+    <view class="pref-mask" wx:if="{{prefSheetVisible}}" bindtap="closePrefSheet" catchtouchmove="preventTouchMove"></view>
+    <view class="pref-sheet" wx:if="{{prefSheetVisible}}" catchtouchmove="preventTouchMove">
+        <text class="pref-title">旅行偏好（最多 3 个）</text>
+        <view class="chip-row pref-chip-row">
+            <view
+                class="chip {{item.active ? 'chip-active' : ''}}"
+                wx:for="{{styles}}"
+                wx:key="name"
+                data-style="{{item.name}}"
+                bindtap="toggleStyle"
+            >
+                <text>{{item.name}}</text>
+            </view>
+        </view>
+        <view class="pref-actions">
+            <button class="pref-btn" bindtap="closePrefSheet">取消</button>
+            <button class="pref-btn pref-btn-primary" bindtap="confirmPrefSheet">确定</button>
+        </view>
+    </view>
+
+    <view class="confirm-mask" wx:if="{{confirmState !== null}}" bindtap="cancelConfirm"></view>
+    <view class="confirm-sheet" wx:if="{{confirmState !== null}}">
+        <text class="confirm-title">{{confirmState.title}}</text>
+        <text class="confirm-text">{{confirmState.content}}</text>
+        <view class="confirm-actions">
+            <button class="confirm-btn" bindtap="cancelConfirm">{{confirmState.cancelText}}</button>
+            <button class="confirm-btn confirm-btn-primary" bindtap="confirmOk">{{confirmState.confirmText}}</button>
+        </view>
+    </view>

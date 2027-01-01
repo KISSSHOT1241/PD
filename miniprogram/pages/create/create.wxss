@@ -1,0 +1,424 @@
+.page-scroll {
+    height: 100vh;
+}
+
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 48rpx 32rpx 80rpx;
+}
+
+.hero {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 32rpx;
+}
+
+.eyebrow {
+    color: #1769e0;
+    font-size: 22rpx;
+    font-weight: 600;
+    letter-spacing: 3rpx;
+}
+
+.title {
+    margin-top: 16rpx;
+    font-size: 48rpx;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.subtitle {
+    margin-top: 12rpx;
+    color: #646a73;
+    font-size: 28rpx;
+}
+
+.form-card {
+    box-sizing: border-box;
+    padding: 36rpx 32rpx;
+    border: 2rpx solid #e5e8eb;
+    border-radius: 24rpx;
+    background: #ffffff;
+}
+
+/* 报错条回到表单内（行程名字/城市上方），不再固定悬浮 */
+.sheet-error {
+    display: block;
+    margin-bottom: 24rpx;
+    padding: 14rpx 18rpx;
+    border-radius: 14rpx;
+    background: #fff0ef;
+    color: #d4380d;
+    font-size: 24rpx;
+}
+
+.field-group {
+    margin-top: 28rpx;
+}
+
+.field-group:first-of-type {
+    margin-top: 0;
+}
+
+.field-label {
+    display: block;
+    margin-bottom: 14rpx;
+    font-size: 26rpx;
+    color: #1f2329;
+}
+
+.required {
+    color: #d4380d;
+}
+
+.field-input {
+    box-sizing: border-box;
+    width: 100%;
+    border: 2rpx solid #d6d8dc;
+    border-radius: 16rpx;
+    padding: 18rpx 20rpx;
+    background: #ffffff;
+    color: #1f2329;
+    font-size: 28rpx;
+}
+
+.anchor-input {
+    margin-bottom: 16rpx;
+}
+
+.anchor-picked {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16rpx;
+    padding: 18rpx 20rpx;
+    border: 2rpx solid #1769e0;
+    border-radius: 16rpx;
+    background: #f4f8fe;
+}
+
+.anchor-picked-main {
+    flex: 1;
+    padding-right: 16rpx;
+}
+
+.anchor-picked-name {
+    display: block;
+    color: #1f2329;
+    font-size: 28rpx;
+    font-weight: 600;
+}
+
+.anchor-picked-address {
+    display: block;
+    margin-top: 4rpx;
+    color: #8f959e;
+    font-size: 22rpx;
+}
+
+.tips-box {
+    margin: -6rpx 0 16rpx;
+    border: 2rpx solid #d6d8dc;
+    border-radius: 14rpx;
+    background: #ffffff;
+    overflow: hidden;
+}
+
+.tip-row {
+    padding: 16rpx 20rpx;
+    border-top: 2rpx solid #f0f1f2;
+}
+
+.tip-row:first-child {
+    border-top: 0;
+}
+
+.tip-name {
+    display: block;
+    color: #1f2329;
+    font-size: 26rpx;
+}
+
+.tip-address {
+    display: block;
+    margin-top: 4rpx;
+    color: #8f959e;
+    font-size: 22rpx;
+}
+
+.add-anchor {
+    margin: 0 0 8rpx;
+    background: #f2f3f5;
+    color: #1769e0;
+    font-size: 24rpx;
+}
+
+.field-hint {
+    display: block;
+    margin-top: 6rpx;
+    color: #8f959e;
+    font-size: 22rpx;
+    line-height: 1.5;
+}
+
+.input-row {
+    display: flex;
+    align-items: center;
+}
+
+.start-input {
+    flex: 1;
+    margin-bottom: 16rpx;
+}
+
+.row-remove {
+    width: 56rpx;
+    height: 56rpx;
+    margin-left: 12rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #f2f3f5;
+    color: #8f959e;
+    font-size: 26rpx;
+}
+
+.days-row {
+    display: flex;
+    align-items: center;
+}
+
+.days-step {
+    width: 64rpx;
+    height: 64rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2rpx solid #d6d8dc;
+    border-radius: 14rpx;
+    background: #f7f8fa;
+    color: #1f2329;
+    font-size: 34rpx;
+    font-weight: 600;
+}
+
+.days-input {
+    width: 110rpx;
+    height: 64rpx;
+    margin: 0 14rpx;
+    border: 2rpx solid #d6d8dc;
+    border-radius: 14rpx;
+    background: #ffffff;
+    color: #1f2329;
+    font-size: 30rpx;
+    text-align: center;
+}
+
+.days-unit {
+    margin-left: 16rpx;
+    color: #8f959e;
+    font-size: 24rpx;
+}
+
+.field-picker {
+    border: 2rpx solid #d6d8dc;
+    border-radius: 16rpx;
+    padding: 18rpx 20rpx;
+    background: #ffffff;
+    color: #1f2329;
+    font-size: 28rpx;
+}
+
+.chip-row {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.chip {
+    margin: 0 16rpx 16rpx 0;
+    padding: 14rpx 28rpx;
+    border: 2rpx solid #d6d8dc;
+    border-radius: 999rpx;
+    background: #ffffff;
+    color: #1f2329;
+    font-size: 26rpx;
+}
+
+.chip-active {
+    border-color: #1769e0;
+    background: #e8f1fd;
+    color: #1769e0;
+    font-weight: 600;
+}
+
+.primary-button {
+    background: #1769e0;
+    color: #ffffff;
+    font-size: 30rpx;
+}
+
+.submit-button {
+    margin-top: 44rpx;
+}
+
+/* 两个主按钮相邻时（新建模式：一键生成 / 自由设计）收紧间距 */
+.submit-button + .submit-button {
+    margin-top: 20rpx;
+}
+
+.submit-hint {
+    display: block;
+    margin-top: 16rpx;
+    color: #8f959e;
+    font-size: 22rpx;
+    text-align: center;
+}
+
+.confirm-mask {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: rgba(31, 35, 41, 0.36);
+}
+
+.confirm-sheet {
+    position: fixed;
+    right: 32rpx;
+    bottom: 48rpx;
+    left: 32rpx;
+    box-sizing: border-box;
+    padding: 36rpx 32rpx 32rpx;
+    border-radius: 28rpx;
+    background: #ffffff;
+    box-shadow: 0 16rpx 48rpx rgba(31, 35, 41, 0.18);
+}
+
+.confirm-title {
+    display: block;
+    font-size: 32rpx;
+    font-weight: 600;
+    color: #1f2329;
+}
+
+.confirm-text {
+    display: block;
+    margin-top: 12rpx;
+    color: #646a73;
+    font-size: 26rpx;
+    line-height: 1.6;
+}
+
+.confirm-actions {
+    display: flex;
+    margin-top: 32rpx;
+}
+
+.confirm-btn {
+    flex: 1;
+    margin: 0;
+    background: #f2f3f5;
+    color: #1f2329;
+    font-size: 28rpx;
+}
+
+.confirm-btn:first-child {
+    margin-right: 16rpx;
+}
+
+.confirm-btn-primary {
+    background: #1769e0;
+    color: #ffffff;
+}
+
+/* ---------- 底部「旅行偏好」面板 ---------- */
+
+.pref-mask {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 900;
+    background: rgba(31, 35, 41, 0.45);
+}
+
+.pref-sheet {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 910;
+    box-sizing: border-box;
+    padding: 36rpx 32rpx 48rpx;
+    border-radius: 28rpx 28rpx 0 0;
+    background: #ffffff;
+    box-shadow: 0 -12rpx 40rpx rgba(31, 35, 41, 0.12);
+}
+
+.pref-title {
+    display: block;
+    margin-bottom: 24rpx;
+    color: #1f2329;
+    font-size: 32rpx;
+    font-weight: 600;
+}
+
+.pref-chip-row {
+    margin-bottom: 8rpx;
+}
+
+.pref-actions {
+    display: flex;
+    margin-top: 24rpx;
+}
+
+.pref-btn {
+    flex: 1;
+    margin: 0;
+    background: #f2f3f5;
+    color: #1f2329;
+    font-size: 28rpx;
+}
+
+.pref-btn + .pref-btn {
+    margin-left: 16rpx;
+}
+
+.pref-btn-primary {
+    background: #1769e0;
+    color: #ffffff;
+}
+
+/* 必去地点：可选时间（精确到时分） */
+.anchor-time-row {
+    display: flex;
+    align-items: center;
+    margin: 4rpx 0 20rpx;
+}
+
+.anchor-time-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 8rpx 20rpx;
+    border: 2rpx dashed #c9d6ee;
+    border-radius: 999rpx;
+    color: #1769e0;
+    font-size: 24rpx;
+}
+
+.anchor-time-chip-set {
+    border-style: solid;
+    border-color: #1769e0;
+    background: #eef4fe;
+    font-weight: 600;
+}
+
+.anchor-time-clear {
+    margin-left: 16rpx;
+    color: #8f959e;
+    font-size: 22rpx;
+}

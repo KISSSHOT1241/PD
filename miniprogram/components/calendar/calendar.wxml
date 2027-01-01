@@ -1,0 +1,26 @@
+<view class="cal-mask" wx:if="{{visible}}" bindtap="close"></view>
+<view class="cal-sheet" wx:if="{{visible}}" catchtap="noop">
+    <text class="cal-title">{{title || '选择日期'}}</text>
+
+    <view class="cal-nav">
+        <text class="cal-nav-arrow" catchtap="prevMonth">‹</text>
+        <text class="cal-nav-label">{{year}} 年 {{month}} 月</text>
+        <text class="cal-nav-arrow" catchtap="nextMonth">›</text>
+    </view>
+
+    <view class="cal-week">
+        <text class="cal-week-label" wx:for="{{weekLabels}}" wx:key="*this">{{item}}</text>
+    </view>
+
+    <view class="cal-grid">
+        <view
+            class="cal-cell {{item.day === 0 ? 'cal-blank' : ''}} {{item.disabled ? 'cal-disabled' : ''}} {{item.isToday ? 'cal-today' : ''}} {{item.selected ? 'cal-selected' : ''}}"
+            wx:for="{{grid}}"
+            wx:key="key"
+            data-cell="{{item}}"
+            catchtap="tapDay"
+        >
+            <text wx:if="{{item.day > 0}}">{{item.day}}</text>
+        </view>
+    </view>
+</view>

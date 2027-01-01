@@ -2,3 +2,5 @@ node_modules/
 miniprogram/miniprogram_npm/
 *.log
 .DS_Store
+.workbuddy/
+.wbapp_*.genie

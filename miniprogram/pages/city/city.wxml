@@ -1,0 +1,28 @@
+<view class="page">
+    <view class="section-title">常用城市</view>
+    <view class="hot-grid">
+        <view
+            class="hot-city"
+            wx:for="{{hot}}"
+            wx:key="*this"
+            data-city="{{item}}"
+            bindtap="pickCity"
+        >
+            <text>{{item}}</text>
+        </view>
+    </view>
+
+    <block wx:for="{{groups}}" wx:key="initial">
+        <view class="letter" id="{{item.initial}}">{{item.initial}}</view>
+        <view
+            class="city-row"
+            wx:for="{{item.list}}"
+            wx:for-item="city"
+            wx:key="*this"
+            data-city="{{city}}"
+            bindtap="pickCity"
+        >
+            <text>{{city}}</text>
+        </view>
+    </block>
+</view>

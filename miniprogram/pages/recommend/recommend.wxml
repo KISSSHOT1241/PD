@@ -1,0 +1,54 @@
+<view class="page">
+    <view class="hero">
+        <text class="eyebrow">变更推荐 · {{catLabel}}</text>
+        <text class="title">给「{{slotName}}」换一个</text>
+        <text class="subtitle" wx:if="{{contextText !== ''}}">{{contextText}}</text>
+    </view>
+
+    <view class="state-card" wx:if="{{viewState === 'loading'}}">
+        <view class="spinner"></view>
+        <text class="state-title">正在计算顺路地点</text>
+        <text class="state-description">AI 正在结合前一个、当前和后一个地点寻找顺路与附近候选。</text>
+    </view>
+
+    <view class="state-card state-card-error" wx:elif="{{viewState === 'error'}}">
+        <text class="state-icon">!</text>
+        <text class="state-title">没有拿到推荐</text>
+        <text class="state-description">{{errorMessage}}</text>
+        <button class="primary-button" bindtap="goBack">返回行程</button>
+    </view>
+
+    <block wx:else>
+        <view class="filter-row">
+            <view
+                class="filter-chip {{activeGroup === item.key ? 'filter-chip-active' : ''}}"
+                wx:for="{{groups}}"
+                wx:key="key"
+                data-group="{{item.key}}"
+                bindtap="pickGroup"
+            >
+                <text>{{item.label}}</text>
+            </view>
+        </view>
+
+        <text class="demo-hint" wx:if="{{demo}}">以下为 AI 演示候选与顺路说明，确定后会再向高德获取真实位置与地址</text>
+
+        <view class="option-list">
+            <view
+                class="option-card {{pickedKey === item.key ? 'option-card-picked' : ''}}"
+                wx:for="{{visibleOptions}}"
+                wx:key="key"
+                data-index="{{index}}"
+                bindtap="pickOption"
+            >
+                <view class="option-head">
+                    <text class="option-name">{{item.name}}</text>
+                    <text class="group-badge {{item.group === 'nearby' ? 'group-badge-nearby' : ''}}">{{item.groupLabel}}</text>
+                </view>
+                <text class="option-reason">{{item.reason}}</text>
+                <text class="option-distance">{{item.distanceText}}</text>
+                <text class="option-hint">{{confirming ? '正在向高德确认…' : '点击选定并向高德获取确定信息'}}</text>
+            </view>
+        </view>
+    </block>
+</view>

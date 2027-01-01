@@ -1,0 +1,294 @@
+<view class="page">
+    <view class="hero" wx:if="{{viewState === 'ready'}}">
+        <text class="eyebrow">{{city}}</text>
+        <text class="title">{{title}}</text>
+        <view class="demo-banner" wx:if="{{demoNotice}}">
+            <text class="demo-banner-text">演示草稿：配置高德 Key 后将使用真实景点数据</text>
+        </view>
+    </view>
+
+    <view class="state-card" wx:if="{{viewState === 'loading'}}">
+        <view class="spinner"></view>
+        <text class="state-title">正在生成行程</text>
+        <text class="state-description">AI 正在挑选景点、估算时长和路线，请稍候。</text>
+    </view>
+
+    <view class="state-card state-card-error" wx:elif="{{viewState === 'error'}}">
+        <text class="state-icon">!</text>
+        <text class="state-title">生成失败</text>
+        <text class="state-description">{{errorMessage}}</text>
+        <button class="primary-button" bindtap="handleRetry">重新生成</button>
+    </view>
+
+    <block wx:else>
+        <map
+            class="trip-map"
+            longitude="{{mapCenter.longitude}}"
+            latitude="{{mapCenter.latitude}}"
+            markers="{{markers}}"
+            show-location="{{false}}"
+            enable-zoom="{{true}}"
+        ></map>
+
+        <view class="day-tabs">
+            <view
+                class="day-tab {{activeDay === index ? 'day-tab-active' : ''}}"
+                wx:for="{{days}}"
+                wx:key="label"
+                data-index="{{index}}"
+                bindtap="switchDay"
+            >
+                <text class="day-tab-label">{{item.label}}</text>
+                <text class="day-tab-date">{{item.dateText}}</text>
+            </view>
+        </view>
+
+        <view class="day-start" wx:if="{{days[activeDay].startName !== ''}}">
+            <text class="day-start-label">出发：{{days[activeDay].startName}}{{days[activeDay].startTimeText !== '' ? ' · ' + days[activeDay].startTimeText : ''}}</text>
+            <text class="day-start-meta" wx:if="{{days[activeDay].startArrivalText !== ''}}">{{days[activeDay].startToFirstText}} · {{days[activeDay].startArrivalText}}</text>
+            <text class="day-start-meta" wx:elif="{{days[activeDay].startToFirstText !== ''}}">{{days[activeDay].startToFirstText}}</text>
+        </view>
+
+        <view class="anchor-pool" wx:if="{{editMode && days[activeDay].anchorPool.length > 0}}">
+            <text class="pool-title">待安排的必去地点（点选后点时段放置）</text>
+            <view class="pool-row">
+                <view
+                    class="pool-chip {{placingAnchor === item.key ? 'pool-chip-picking' : ''}}"
+                    wx:for="{{days[activeDay].anchorPool}}"
+                    wx:key="key"
+                    data-anchor="{{item.key}}"
+                    bindtap="tapAnchor"
+                    bindlongpress="onAnchorLongPress"
+                    bindtouchmove="onDragMove"
+                    bindtouchend="onDragEnd"
+                    bindtouchcancel="onDragEnd"
+                >
+                    <text>必去 · {{item.name}}</text>
+                </view>
+            </view>
+        </view>
+
+        <view class="slot-list">
+            <block wx:for="{{days[activeDay].rows}}" wx:key="key" wx:for-item="slot">
+                <view class="transport-card {{slot.tight ? 'transport-card-tight' : ''}}" wx:if="{{slot.rowType === 'transport'}}" data-key="{{slot.key}}" bindtap="tapTransport">
+                    <text class="transport-text">{{slot.gapText}}</text>
+                    <text class="transport-edit-hint" wx:if="{{editMode && slot.clickable}}">点击修改通行方案</text>
+                </view>
+
+                <block wx:else>
+                    <view
+                        class="slot-card {{slot.locked ? 'slot-card-locked' : ''}} {{placingAnchor !== '' ? 'slot-card-placing' : ''}} {{slot.item === null ? 'slot-card-empty' : ''}} {{dragOverKey === slot.key ? 'slot-card-hover' : ''}} {{slot.tintRed ? 'slot-card-tint' : ''}}"
+                        data-slot="{{slot.key}}"
+                        bindtap="tapSlotCard"
+                        bindlongpress="onSlotLongPress"
+                        bindtouchmove="onDragMove"
+                        bindtouchend="onDragEnd"
+                        bindtouchcancel="onDragEnd"
+                    >
+                    <view class="slot-head">
+                        <text class="slot-time">{{slot.timeText}}</text>
+                        <view class="pill-group">
+                            <text class="lock-badge" wx:if="{{slot.locked}}">已锁定</text>
+                            <text class="over-badge" wx:if="{{slot.over}}">{{slot.overText}}</text>
+                        </view>
+                    </view>
+
+                    <view class="slot-item" wx:if="{{slot.item !== null}}">
+                        <view class="item-head">
+                            <text class="item-name">{{slot.item.name}}</text>
+                            <view class="pill-group">
+                                <text class="anchor-badge" wx:if="{{slot.item.anchored}}">必去</text>
+                                <text class="type-pill">{{slot.item.typeName}}</text>
+                            </view>
+                        </view>
+                        <text class="item-address" wx:if="{{slot.item.address !== ''}}">{{slot.item.address}}</text>
+                        <text class="item-note" wx:if="{{slot.item.note !== ''}}">{{slot.item.note}}</text>
+                        <view class="item-meta-row">
+                            <text class="ai-badge" wx:if="{{slot.item.aiEstimated}}">AI 估算</text>
+                            <text class="item-cost" wx:if="{{slot.item.costText !== ''}}">{{slot.item.costText}}</text>
+                        </view>
+                        <text class="item-nav-hint">{{editMode ? '点卡片跳导航 · 点按可展开操作' : '点卡片跳导航'}}</text>
+                    </view>
+
+                    <view class="slot-empty" wx:else>
+                        <text class="slot-empty-text">{{editMode ? '这个时段还空着，展开可变更推荐或放置必去地点' : '这个时段还空着'}}</text>
+                    </view>
+
+                    <view class="rest-card" wx:if="{{slot.rest !== null}}">
+                        <text class="rest-text">休息 {{slot.rest.timeText}}{{slot.rest.counts ? ' · 计入间隔' : ''}}</text>
+                    </view>
+
+                    <view class="slot-actions" wx:if="{{editMode && expandedSlot === slot.key}}" catchtap="noop">
+                        <view class="action-row">
+                            <text class="action-label">时间</text>
+                            <picker mode="time" value="{{slot.startText}}" data-slot="{{slot.key}}" data-field="start" bindchange="slotTimeChange">
+                                <view class="action-picker">{{slot.startText}}</view>
+                            </picker>
+                            <text class="action-sep">→</text>
+                            <picker mode="time" value="{{slot.endText}}" data-slot="{{slot.key}}" data-field="end" bindchange="slotTimeChange">
+                                <view class="action-picker">{{slot.endText}}</view>
+                            </picker>
+                        </view>
+
+                        <view class="action-row action-row-nowrap">
+                            <text class="action-label action-label-compact">持续时长</text>
+                            <button class="action-chip action-chip-compact" size="mini" data-slot="{{slot.key}}" bindtap="decrDuration">− 15分</button>
+                            <text class="action-duration action-duration-compact">{{slot.effDurationText}}</text>
+                            <button class="action-chip action-chip-compact" size="mini" data-slot="{{slot.key}}" bindtap="incrDuration">+ 15分</button>
+                            <text class="action-hint" wx:if="{{slot.item !== null && slot.item.aiDurationText !== ''}}">{{slot.item.aiDurationText}}</text>
+                        </view>
+
+                        <view class="action-row">
+                            <text class="action-label">变更推荐</text>
+                            <button class="action-chip" size="mini" data-slot="{{slot.key}}" data-cat="food" bindtap="recommend">美食</button>
+                            <button class="action-chip" size="mini" data-slot="{{slot.key}}" data-cat="fun" bindtap="recommend">娱乐</button>
+                            <button class="action-chip" size="mini" data-slot="{{slot.key}}" data-cat="scenic" bindtap="recommend">景点</button>
+                        </view>
+
+                        <view class="action-row">
+                            <text class="action-label">休息</text>
+                            <block wx:if="{{slot.rest !== null}}">
+                                <picker mode="time" value="{{slot.rest.startText}}" data-slot="{{slot.key}}" data-field="start" bindchange="restTimeChange">
+                                    <view class="action-picker">{{slot.rest.startText}}</view>
+                                </picker>
+                                <text class="action-sep">→</text>
+                                <picker mode="time" value="{{slot.rest.endText}}" data-slot="{{slot.key}}" data-field="end" bindchange="restTimeChange">
+                                    <view class="action-picker">{{slot.rest.endText}}</view>
+                                </picker>
+                                <button class="action-chip action-danger" size="mini" data-slot="{{slot.key}}" bindtap="removeRest">移除</button>
+                            </block>
+                            <button class="action-chip" size="mini" data-slot="{{slot.key}}" bindtap="addRest" wx:else>+ 休息</button>
+                        </view>
+
+                        <view class="action-row">
+                            <text class="action-label">更多</text>
+                            <button class="action-chip" size="mini" data-slot="{{slot.key}}" bindtap="toggleLock">{{slot.locked ? '解锁' : '锁定'}}</button>
+                            <button class="action-chip" size="mini" data-slot="{{slot.key}}" bindtap="clearSlot" wx:if="{{slot.item !== null}}">清空</button>
+                        </view>
+
+                        <view class="action-delete-row">
+                            <button class="action-chip action-danger action-delete" size="mini" data-slot="{{slot.key}}" bindtap="deleteSlot">删除时段</button>
+                        </view>
+                    </view>
+                </view>
+                </block>
+            </block>
+        </view>
+
+        <text class="frozen-hint" wx:if="{{editMode && frozenDay}}">该天距计划执行不足 3 小时，已锁定修改（修改与删除都在首页该天的入口操作）</text>
+
+        <block wx:if="{{editMode}}">
+        <view class="check-panel">
+            <button class="check-button secondary" bindtap="addSlot">+ 添加时段</button>
+            <button class="check-button secondary" bindtap="runAdapt" loading="{{optimizing}}" disabled="{{optimizing}}">按内容适配时长</button>
+        </view>
+
+        <view class="check-panel">
+            <button class="check-button primary" bindtap="runCheck" loading="{{optimizing}}" disabled="{{optimizing}}">检查</button>
+            <button class="check-button confirm" bindtap="confirmTrip" disabled="{{!checked}}">确定行程</button>
+        </view>
+        <text class="confirm-hint" wx:if="{{!checked}}">先点「检查」，才能确定行程</text>
+
+        <view class="check-result" wx:if="{{adaptPreview !== null}}">
+            <text class="check-hint">按内容建议时长适配后，以下时段时间将调整（锁定项不动）：</text>
+            <view class="check-item" wx:for="{{adaptPreview.rows}}" wx:key="key">
+                <text class="check-text">{{item.oldText}} → {{item.newText}}</text>
+            </view>
+            <view class="check-options">
+                <button class="check-opt check-opt-primary" size="mini" bindtap="confirmAdapt">确认应用</button>
+                <button class="check-opt" size="mini" bindtap="cancelAdapt">取消</button>
+            </view>
+        </view>
+
+        <view class="check-result {{checkResult.ok === false ? 'check-result-warn' : ''}}" wx:if="{{checkResult !== null}}">
+            <view class="check-item" wx:for="{{checkResult.items}}" wx:key="text">
+                <text class="check-text">{{item.text}}</text>
+            </view>
+
+            <view class="check-options" wx:if="{{checkResult.showOptions}}">
+                <button class="check-opt check-opt-primary" size="mini" bindtap="checkOptimize" loading="{{optimizing}}" disabled="{{optimizing || !checkResult.canOptimize}}">AI 自动优化</button>
+                <button class="check-opt" size="mini" bindtap="runCheck" loading="{{optimizing}}" disabled="{{optimizing}}">重新检查</button>
+            </view>
+            <text class="check-hint" wx:if="{{checkResult.showOptions && !checkResult.canOptimize}}">没有可重排的未锁定时段，请手动调整时段内容或顺序</text>
+            <text class="check-hint" wx:if="{{checkResult.showOptions && checkResult.ok === false}}">自动优化不会移动锁定的时段</text>
+        </view>
+        </block>
+    </block>
+
+    <view class="editor-mask" wx:if="{{showSlotDraft}}" bindtap="closeSlotDraft"></view>
+    <view class="editor-sheet" wx:if="{{showSlotDraft}}">
+        <text class="sheet-title">新时段（先定好时间，再加入行程）</text>
+
+        <view class="action-row">
+            <text class="action-label">开始时间</text>
+            <picker mode="time" value="{{draftSlot.startText}}" bindchange="draftStartChange">
+                <view class="action-picker">{{draftSlot.startText}}</view>
+            </picker>
+        </view>
+
+        <view class="action-row">
+            <text class="action-label">持续时长</text>
+            <button class="action-chip" size="mini" bindtap="draftDecr">− 15分</button>
+            <text class="action-duration">{{draftSlot.minutes}} 分钟</text>
+            <button class="action-chip" size="mini" bindtap="draftIncr">+ 15分</button>
+        </view>
+
+        <view class="action-row">
+            <text class="action-label">预览</text>
+            <text class="action-duration">{{draftSlot.startText}} - {{draftSlot.endText}}</text>
+        </view>
+
+        <view class="sheet-actions">
+            <button class="sheet-button" bindtap="closeSlotDraft">取消</button>
+            <button class="sheet-button" bindtap="draftInsert">加入行程</button>
+        </view>
+    </view>
+
+    <view class="editor-mask" wx:if="{{showTransport}}" bindtap="closeTransport"></view>
+    <view class="editor-sheet" wx:if="{{showTransport}}">
+        <text class="sheet-title">通行方案</text>
+        <text class="sheet-route">{{transportSheet.fromName}} → {{transportSheet.toName}}</text>
+
+        <text class="sheet-error" wx:if="{{!transportSheet.busy && transportSheet.options.length === 0}}">没有查到路线，请检查网络或高德 Key 配置</text>
+        <view class="route-loading" wx:if="{{transportSheet.busy}}">
+            <view class="spinner"></view>
+            <text class="route-loading-text">正在从高德获取路线…</text>
+        </view>
+
+        <view
+            class="route-option {{transportSheet.current === item.minutes ? 'route-option-current' : ''}}"
+            wx:for="{{transportSheet.options}}"
+            wx:key="label"
+            data-index="{{index}}"
+            bindtap="pickTransportOption"
+        >
+            <view class="route-option-main">
+                <text class="route-label">{{item.label}}</text>
+                <text class="route-minutes">约 {{item.minutes}} 分钟</text>
+            </view>
+            <text class="route-current-badge" wx:if="{{transportSheet.current === item.minutes}}">当前</text>
+        </view>
+
+        <text class="field-hint">默认口径：{{transportSheet.current !== 0 ? '' : ''}}公共交通=耗时最少的方案，驾车=高德推荐最优路线</text>
+        <view class="sheet-actions">
+            <button class="sheet-button" bindtap="closeTransport">关闭</button>
+        </view>
+    </view>
+
+    <view class="drag-hint" wx:if="{{dragging}}">
+        <text class="drag-hint-text">松手交换内容 · 时段时间不变</text>
+    </view>
+    <view class="drag-ghost" wx:if="{{dragging}}" style="left: {{dragGhost.x}}px; top: {{dragGhost.y}}px; width: {{dragGhost.width}}px;">
+        <text class="drag-ghost-text">{{dragGhost.name}}</text>
+    </view>
+
+    <view class="editor-mask" wx:if="{{confirmState !== null}}" bindtap="cancelConfirm"></view>
+    <view class="editor-sheet" wx:if="{{confirmState !== null}}">
+        <text class="sheet-title">{{confirmState.title}}</text>
+        <text class="confirm-text">{{confirmState.content}}</text>
+        <view class="sheet-actions">
+            <button class="sheet-button" bindtap="cancelConfirm">{{confirmState.cancelText}}</button>
+            <button class="sheet-button {{confirmState.danger ? 'sheet-button-danger' : ''}}" bindtap="confirmOk">{{confirmState.confirmText}}</button>
+        </view>
+    </view>
+</view>

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "创建行程",
+  "usingComponents": {
+    "calendar": "../../components/calendar/calendar"
+  }
+}

@@ -1,0 +1,54 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 32rpx 32rpx 80rpx;
+}
+
+.section-title {
+    font-size: 28rpx;
+    font-weight: 600;
+    color: #1f2329;
+    margin-bottom: 20rpx;
+}
+
+.hot-grid {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.hot-city {
+    width: 25%;
+    box-sizing: border-box;
+    padding: 8rpx 8rpx 8rpx 0;
+}
+
+.hot-city text {
+    display: block;
+    padding: 16rpx 0;
+    text-align: center;
+    border-radius: 12rpx;
+    background: #eef3fb;
+    color: #1769e0;
+    font-size: 26rpx;
+}
+
+.letter {
+    margin-top: 28rpx;
+    padding: 10rpx 20rpx;
+    border-radius: 10rpx;
+    background: #f2f3f5;
+    color: #646a73;
+    font-size: 24rpx;
+    font-weight: 600;
+}
+
+.city-row {
+    padding: 24rpx 20rpx;
+    border-bottom: 2rpx solid #f0f1f2;
+    color: #1f2329;
+    font-size: 28rpx;
+}
+
+.city-row:active {
+    background: #f4f8fe;
+}

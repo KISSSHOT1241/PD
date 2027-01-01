@@ -1,0 +1,74 @@
+<view class="page">
+    <view class="hero">
+        <text class="eyebrow">PERFECTDATE</text>
+        <text class="title">{{title}}</text>
+        <text class="subtitle">{{subtitle}}</text>
+    </view>
+
+    <view class="state-card" wx:if="{{viewState === 'loading'}}">
+        <view class="spinner"></view>
+        <text class="state-title">正在加载</text>
+        <text class="state-description">请稍候，行程马上准备好。</text>
+    </view>
+
+    <view class="state-card" wx:elif="{{viewState === 'empty'}}">
+        <text class="state-icon">◎</text>
+        <text class="state-title">还没有行程</text>
+        <text class="state-description">点击右下角 + 选择创建方式。</text>
+    </view>
+
+    <view class="state-card state-card-error" wx:elif="{{viewState === 'error'}}">
+        <text class="state-icon">!</text>
+        <text class="state-title">加载失败</text>
+        <text class="state-description">{{errorMessage}}</text>
+        <button class="primary-button" bindtap="handleRetry">重试</button>
+    </view>
+
+    <view class="content-card" wx:else>
+        <view class="trip-item" wx:for="{{trips}}" wx:key="id">
+            <view class="trip-head">
+                <view class="trip-main" data-id="{{item.id}}" bindtap="toggleTrip">
+                    <view class="trip-title-row">
+                        <text class="trip-title">{{item.title}}</text>
+                        <text class="status-pill status-{{item.statusKey}}">{{item.statusText}}</text>
+                    </view>
+                    <text class="trip-meta">{{item.city}} · {{item.dateText}} · {{item.daysText}} · {{item.transportText}}</text>
+                    <text class="trip-time">最近更新 {{item.updatedText}} · 点击展开每一天</text>
+                </view>
+                <button class="delete-button" size="mini" data-id="{{item.id}}" catchtap="handleDelete">删除</button>
+            </view>
+
+            <view class="day-folder" wx:if="{{expandedTripId === item.id}}">
+                <view
+                    class="day-entry"
+                    wx:for="{{item.daysList}}"
+                    wx:for-item="day"
+                    wx:key="key"
+                    data-id="{{item.id}}"
+                    data-day="{{day.dayIndex}}"
+                    catchtap="openTripDay"
+                >
+                    <text class="day-entry-label">{{day.label}}</text>
+                    <view class="day-entry-info">
+                        <text class="day-entry-date">{{day.dateText}}</text>
+                        <text class="day-entry-items">{{day.itemsText}}</text>
+                    </view>
+                    <view class="day-entry-edit" data-id="{{item.id}}" data-day="{{day.dayIndex}}" catchtap="handleEditDay">修改</view>
+                    <view class="day-entry-del" data-id="{{item.id}}" data-day="{{day.dayIndex}}" catchtap="handleDeleteDay">删除</view>
+                </view>
+            </view>
+        </view>
+    </view>
+
+    <button class="floating-add" bindtap="openCreate">+</button>
+
+    <view class="editor-mask" wx:if="{{confirmState !== null}}" bindtap="cancelConfirm"></view>
+    <view class="confirm-sheet" wx:if="{{confirmState !== null}}">
+        <text class="confirm-title">{{confirmState.title}}</text>
+        <text class="confirm-text">{{confirmState.content}}</text>
+        <view class="confirm-actions">
+            <button class="confirm-btn" bindtap="cancelConfirm">取消</button>
+            <button class="confirm-btn confirm-btn-danger" bindtap="confirmOk">确定删除</button>
+        </view>
+    </view>
+</view>
