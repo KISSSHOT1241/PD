@@ -1,7 +1,8 @@
 # PerfectDate 交接文档
 
 > 交接时间：2027-01-01。前一任：WorkBuddy（AI）。
-> 读完这一份 + docs/ 下三份文档，即可完整接管项目。
+> 读完这一份 + docs/ 下三份文档 + summary/ 总结文件夹，即可完整接管项目。
+> 代码仓库：`https://github.com/KISSSHOT1241/PD.git`（main 分支，提交 `47061ee`，交接时工作区干净）。
 
 ## 一、项目是什么
 
@@ -48,8 +49,8 @@
 | `utils/day-ops.js` | validateDay（冲突+缓冲提醒）、optimizeDay（最近邻顺路）、adaptTimesPreview（时长适配预览）、refreshTransports、effectiveDuration |
 | `utils/cities.js` | 常用城市 + A-Z 分组（12306 式选择器数据） |
 | `pages/index` | 我的行程：卡片 + day 子文件夹展开直达 |
-| `pages/create` | 创建/修改该天（editday 模式）：城市选择器、日历组件、动态锚点/出发点列表（高德联想选点） |
-| `pages/plan` | 行程详情：地图+五时段卡+通行卡+全部微调交互+检查/确定闸门（最重的页面） |
+| `pages/create` | 创建/修改该天（editday 模式）：城市选择器、日历组件、动态锚点/出发点列表（高德联想选点；create-rows.js 承载联想/动态行，create.js 19.5KB 贴近 20KB 上限） |
+| `pages/plan` | 行程详情：地图+五时段卡+通行卡+全部微调交互+检查/确定闸门（最重的页面；plan.js 已拆为 plan-view/slot-ops/sheets/check/drag 五个 mixin，Object.assign 合并） |
 | `pages/recommend` | 随机推荐独立页（类别→候选卡→点选回填） |
 | `pages/city` | 12306 式城市选择 |
 | `components/calendar` | 自制月历弹层（创建页选日期用） |
@@ -111,6 +112,7 @@ Item { poiId, name, type, location{lng,lat,address},
 
 - `docs/decisions-travel-planner.md`——全部产品决策及理由（grill 产物）
 - `docs/roadmap-launch.md`——分周期计划表（周期 0~6，含出口标准）
+- `summary/`——全程开发总结（README 入口：01 总览 / 02 时间线 / 03 问题与修复 / 04 核心规则 / 05 待办）
 - `.workbuddy/memory/2026-12-31.md`、`2027-01-01.md`——逐日开发日志（每轮改动都有记录）
 
 ## 十、交接确认单

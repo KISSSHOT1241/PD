@@ -5,6 +5,7 @@
 ## 先看这些
 
 - `docs/handover.md` —— 交接文档：架构、文件地图、数据模型、12 条业务规则、待办
+- `summary/` —— 全程开发总结（总览/时间线/问题修复/规则/待办，README 为入口）
 - `docs/decisions-travel-planner.md` —— 产品决策及理由
 - `docs/roadmap-launch.md` —— 分周期计划与出口标准
 
@@ -32,6 +33,8 @@
 - WXML 表达式不支持函数调用/箭头函数/?.，复杂计算放 JS 里维护视图字段
 - 改完跑语法校验：`node -e "new Function(require('fs').readFileSync('<文件>','utf8'))"`
 
-## 已知超标（未拆，接手者决定）
+## 文件规模现状（2027-01-01 交接时）
 
-- `pages/plan/plan.js` 46KB、`pages/create/create.js` 21KB
+- `pages/plan/plan.js` 已拆为 mixin（plan-view/slot-ops/sheets/check/drag），主文件 13.9KB ✅
+- `pages/create/create.js` 19.5KB——贴近 20KB 上限，新增大块逻辑请拆到 `create-rows.js` 等模块
+- `utils/planner.js` 18KB 同样贴近上限，新规则往 `change-recommend.js` / `day-ops.js` 放
